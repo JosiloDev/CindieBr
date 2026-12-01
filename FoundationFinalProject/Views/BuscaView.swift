@@ -6,6 +6,7 @@
 //
 
 
+
 import SwiftUI
 
 struct Genero: Identifiable {
@@ -158,4 +159,3 @@ struct SearchView: View {
         .preferredColorScheme(.dark)
     }
 }
-
