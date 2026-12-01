@@ -10,9 +10,9 @@ import SwiftUI
 struct HomeView: View {
 
     @StateObject private var filmesVM = FilmesHomeViewModel()
-
     @State private var pesquisa = ""
-
+    @State private var abrirPesquisa = false
+    
     let gradienteRoxo = LinearGradient(
         colors: [
             Color(red: 0.65, green: 0.35, blue: 0.98),
@@ -90,7 +90,31 @@ struct HomeView: View {
 
                         // BARRA DE PESQUISA
 
-                        BarraPesquisa(texto: $pesquisa)
+                        NavigationLink {
+
+                            SearchView(textoBusca: $pesquisa)
+
+                        } label: {
+
+                            HStack(spacing: 10) {
+
+                                Image(systemName: "magnifyingglass")
+                                    .foregroundColor(.gray)
+
+                                Text(pesquisa.isEmpty ? "Pesquisar filmes..." : pesquisa)
+                                    .foregroundColor(
+                                        pesquisa.isEmpty ? .gray : .white
+                                    )
+
+                                Spacer()
+
+                            }
+                            .padding()
+                            .background(Color.white.opacity(0.10))
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                            .padding(.horizontal)
+                        }
+                        .buttonStyle(.plain)
 
                         // CARREGAMENTO
 
