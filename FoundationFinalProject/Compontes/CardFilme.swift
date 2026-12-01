@@ -5,14 +5,15 @@
 //  Created by Found on 01/12/26.
 //
 
+
 import SwiftUI
 
 struct CardFilme: View {
 
     let filme: MovieDTO
+    var largura: CGFloat? = 140
 
     private var posterURL: URL? {
-
         guard let caminho = filme.posterPath else {
             return nil
         }
@@ -31,17 +32,18 @@ struct CardFilme: View {
             ZStack(alignment: .bottomLeading) {
 
                 AsyncImage(url: posterURL) { image in
-
                     image
                         .resizable()
                         .scaledToFill()
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 220)
+                        .clipped()
 
                 } placeholder: {
 
                     Rectangle()
                         .fill(Color.gray.opacity(0.3))
                         .overlay {
-
                             ProgressView()
                                 .tint(.white)
                         }
@@ -70,7 +72,8 @@ struct CardFilme: View {
                 }
                 .padding(10)
             }
-            .frame(width: 140, height: 220)
+            .frame(width: largura, height: 220)
+            .frame(maxWidth: largura == nil ? .infinity : nil)
             .clipShape(
                 RoundedRectangle(cornerRadius: 16)
             )

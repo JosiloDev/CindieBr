@@ -5,6 +5,7 @@
 //  Created by Found on 01/12/26.
 //
 
+
 import SwiftUI
 
 struct SecaoFilmes: View {
@@ -27,7 +28,6 @@ struct SecaoFilmes: View {
                 HStack(spacing: 14) {
 
                     ForEach(filmes) { filme in
-
                         CardFilme(filme: filme)
                     }
                 }
@@ -36,3 +36,4 @@ struct SecaoFilmes: View {
         }
     }
 }
+

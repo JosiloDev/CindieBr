@@ -17,6 +17,7 @@ struct Genero: Identifiable {
 }
 
 struct SearchView: View {
+
     @Binding var textoBusca: String
     @StateObject private var filmesVM = FilmesHomeViewModel()
 
@@ -30,6 +31,7 @@ struct SearchView: View {
     ]
 
     private var todosFilmes: [MovieDTO] {
+
         var resultado: [MovieDTO] = []
         var ids = Set<Int>()
 
@@ -47,6 +49,7 @@ struct SearchView: View {
     }
 
     private var filmesFiltrados: [MovieDTO] {
+
         let texto = textoBusca.trimmingCharacters(
             in: .whitespacesAndNewlines
         )
@@ -60,13 +63,8 @@ struct SearchView: View {
         }
     }
 
-    private let colunas = [
-        GridItem(.flexible(), spacing: 16),
-        GridItem(.flexible(), spacing: 16),
-        GridItem(.flexible(), spacing: 16)
-    ]
-
     var body: some View {
+
         ZStack {
             Color.black.ignoresSafeArea()
 
@@ -83,34 +81,68 @@ struct SearchView: View {
                     .cornerRadius(12)
                     .foregroundColor(.white)
 
-                if !textoBusca.isEmpty {
+                if !textoBusca.trimmingCharacters(
+                    in: .whitespacesAndNewlines
+                ).isEmpty {
 
                     Text("Resultados dos filmes")
                         .font(.headline)
                         .foregroundColor(.white)
 
                     if filmesVM.carregando && todosFilmes.isEmpty {
+
                         ProgressView()
                             .tint(.white)
                             .frame(maxWidth: .infinity)
 
                     } else if filmesFiltrados.isEmpty {
+
                         Text("Nenhum filme encontrado.")
                             .foregroundColor(.gray)
                             .padding(.top, 10)
 
                     } else {
-                        ScrollView {
-                            LazyVGrid(
-                                columns: colunas,
-                                spacing: 20
-                            ) {
-                                ForEach(filmesFiltrados) { filme in
-                                    CardFilme(filme: filme)
+
+                        GeometryReader { geometry in
+
+                            let espacamento: CGFloat = 14
+                            let quantidadeColunas: CGFloat = 3
+
+                            let larguraCard = (
+                                geometry.size.width -
+                                espacamento * 2
+                            ) / quantidadeColunas
+
+                            ScrollView {
+
+                                LazyVGrid(
+                                    columns: [
+                                        GridItem(
+                                            .fixed(larguraCard),
+                                            spacing: espacamento
+                                        ),
+                                        GridItem(
+                                            .fixed(larguraCard),
+                                            spacing: espacamento
+                                        ),
+                                        GridItem(
+                                            .fixed(larguraCard),
+                                            spacing: espacamento
+                                        )
+                                    ],
+                                    spacing: espacamento
+                                ) {
+
+                                    ForEach(filmesFiltrados) { filme in
+
+                                        CardFilme(
+                                            filme: filme,
+                                            largura: larguraCard
+                                        )
+                                    }
                                 }
+                                .padding(.vertical, 10)
                             }
-                            .padding(.horizontal, 20)
-                            .padding(.vertical, 10)
                         }
                     }
 
@@ -121,7 +153,9 @@ struct SearchView: View {
                         .foregroundColor(.white)
 
                     VStack(spacing: 12) {
+
                         ForEach(sugestoes) { genero in
+
                             NavigationLink {
                                 CategoryMoviesView(
                                     categoriaTitulo: genero.nome,
@@ -129,7 +163,9 @@ struct SearchView: View {
                                     filmes: todosFilmes
                                 )
                             } label: {
+
                                 HStack {
+
                                     Text(genero.nome)
                                         .foregroundColor(.white)
 

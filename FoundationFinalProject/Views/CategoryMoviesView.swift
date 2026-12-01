@@ -10,12 +10,6 @@ struct CategoryMoviesView: View {
 
     @State private var textoBusca = ""
 
-    private let colunas = [
-        GridItem(.flexible(), spacing: 16),
-        GridItem(.flexible(), spacing: 16),
-        GridItem(.flexible(), spacing: 16)
-    ]
-
     private var filmesFiltrados: [MovieDTO] {
         filmes.filter { filme in
 
@@ -29,47 +23,68 @@ struct CategoryMoviesView: View {
     }
 
     var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
 
-            VStack(alignment: .leading, spacing: 20) {
+        GeometryReader { geometry in
 
-                Text(categoriaTitulo)
-                    .font(.largeTitle)
-                    .fontWeight(.bold)
-                    .foregroundColor(.white)
+            let espacamento: CGFloat = 14
+            let quantidadeColunas: CGFloat = 3
+            let larguraCard = (
+                geometry.size.width - espacamento * 2
+            ) / quantidadeColunas
 
-                TextField("Buscar nesta categoria...", text: $textoBusca)
+            ZStack {
+                Color.black.ignoresSafeArea()
+
+                VStack(alignment: .leading, spacing: 20) {
+
+                    Text(categoriaTitulo)
+                        .font(.largeTitle)
+                        .fontWeight(.bold)
+                        .foregroundColor(.white)
+
+                    TextField(
+                        "Buscar nesta categoria...",
+                        text: $textoBusca
+                    )
                     .padding()
                     .background(Color(.darkGray).opacity(0.5))
                     .cornerRadius(12)
                     .foregroundColor(.white)
 
-                ScrollView {
-                    if filmesFiltrados.isEmpty {
+                    ScrollView {
 
-                        Text("Nenhum filme encontrado nesta categoria.")
-                            .foregroundColor(.gray)
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, 30)
+                        if filmesFiltrados.isEmpty {
 
-                    } else {
+                            Text("Nenhum filme encontrado nesta categoria.")
+                                .foregroundColor(.gray)
+                                .frame(maxWidth: .infinity)
+                                .padding(.top, 30)
 
-                        LazyVGrid(
-                            columns: colunas,
-                            spacing: 20
-                        ) {
-                            ForEach(filmesFiltrados) { filme in
-                                CardFilme(filme: filme)
+                        } else {
+
+                            LazyVGrid(
+                                columns: [
+                                    GridItem(.fixed(larguraCard), spacing: espacamento),
+                                    GridItem(.fixed(larguraCard), spacing: espacamento),
+                                    GridItem(.fixed(larguraCard), spacing: espacamento)
+                                ],
+                                spacing: espacamento
+                            ) {
+
+                                ForEach(filmesFiltrados) { filme in
+                                    CardFilme(
+                                        filme: filme,
+                                        largura: larguraCard
+                                    )
+                                }
                             }
+                            .padding(.vertical, 10)
                         }
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 10)
                     }
                 }
+                .padding(.horizontal, 20)
+                .padding(.top, 20)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 20)
         }
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbarBackground(.black, for: .navigationBar)
