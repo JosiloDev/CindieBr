@@ -9,19 +9,14 @@
 import SwiftUI
 
 struct Genero: Identifiable {
-
     let nome: String
     let genreId: Int
 
-    var id: Int {
-        genreId
-    }
+    var id: Int { genreId }
 }
 
 struct SearchView: View {
-
     @Binding var textoBusca: String
-
     @StateObject private var filmesVM = FilmesHomeViewModel()
 
     let sugestoes: [Genero] = [
@@ -34,13 +29,12 @@ struct SearchView: View {
     ]
 
     private var todosFilmes: [MovieDTO] {
-
         var resultado: [MovieDTO] = []
         var ids = Set<Int>()
 
-        let filmes = filmesVM.populares
-            + filmesVM.recentes
-            + filmesVM.emAlta
+        let filmes = filmesVM.populares +
+                     filmesVM.recentes +
+                     filmesVM.emAlta
 
         for filme in filmes {
             if ids.insert(filme.id).inserted {
@@ -52,7 +46,6 @@ struct SearchView: View {
     }
 
     private var filmesFiltrados: [MovieDTO] {
-
         let texto = textoBusca.trimmingCharacters(
             in: .whitespacesAndNewlines
         )
@@ -66,132 +59,77 @@ struct SearchView: View {
         }
     }
 
+    private let colunas = [
+        GridItem(.flexible(), spacing: 16),
+        GridItem(.flexible(), spacing: 16),
+        GridItem(.flexible(), spacing: 16)
+    ]
+
     var body: some View {
-
         ZStack {
-
             Color.black.ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: 20) {
 
                 Text("Buscar")
-                    .font(.title2)
-                    .bold()
+                    .font(.largeTitle)
+                    .fontWeight(.bold)
                     .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 12)
 
-                // BARRA DE PESQUISA
-
-                HStack(spacing: 8) {
-
-                    Image(systemName: "magnifyingglass")
-                        .foregroundColor(.gray)
-
-                    TextField(
-                        "",
-                        text: $textoBusca,
-                        prompt: Text("Pesquisar filmes...")
-                            .foregroundColor(.gray)
-                    )
+                TextField("Buscar filmes...", text: $textoBusca)
+                    .padding()
+                    .background(Color(.darkGray).opacity(0.5))
+                    .cornerRadius(12)
                     .foregroundColor(.white)
-                    .tint(.purple)
 
-                    if !textoBusca.isEmpty {
-
-                        Button {
-                            textoBusca = ""
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundColor(.gray)
-                        }
-                    }
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .background(Color(white: 0.12))
-                .clipShape(Capsule())
-
-                // RESULTADOS DOS FILMES
-
-                if !textoBusca.trimmingCharacters(
-                    in: .whitespacesAndNewlines
-                ).isEmpty {
+                if !textoBusca.isEmpty {
 
                     Text("Resultados dos filmes")
-                        .font(.title2)
-                        .bold()
+                        .font(.headline)
                         .foregroundColor(.white)
 
                     if filmesVM.carregando && todosFilmes.isEmpty {
-
-                        ProgressView("Carregando filmes...")
-                            .tint(.purple)
-                            .foregroundColor(.white)
+                        ProgressView()
+                            .tint(.white)
+                            .frame(maxWidth: .infinity)
 
                     } else if filmesFiltrados.isEmpty {
-
                         Text("Nenhum filme encontrado.")
                             .foregroundColor(.gray)
-                            .padding(.vertical, 10)
+                            .padding(.top, 10)
 
                     } else {
-
                         ScrollView {
-
                             LazyVGrid(
-                                columns: [
-                                    GridItem(.flexible()),
-                                    GridItem(.flexible()),
-                                    GridItem(.flexible())
-                                ],
-                                spacing: 14
+                                columns: colunas,
+                                spacing: 20
                             ) {
-
                                 ForEach(filmesFiltrados) { filme in
                                     CardFilme(filme: filme)
                                 }
                             }
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 10)
                         }
-
                     }
 
                 } else {
 
-                    // GÊNEROS
-
                     Text("Sugestões")
-                        .font(.title)
-                        .bold()
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [
-                                    Color(red: 0.65, green: 0.35, blue: 0.98),
-                                    Color(red: 0.45, green: 0.15, blue: 0.85)
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
+                        .font(.headline)
+                        .foregroundColor(.white)
 
-                    VStack(spacing: 0) {
-
+                    VStack(spacing: 12) {
                         ForEach(sugestoes) { genero in
-
                             NavigationLink {
-
                                 CategoryMoviesView(
                                     categoriaTitulo: genero.nome,
                                     genreId: genero.genreId,
                                     filmes: todosFilmes
                                 )
-
                             } label: {
-
                                 HStack {
-
                                     Text(genero.nome)
-                                        .font(.system(size: 25))
                                         .foregroundColor(.white)
 
                                     Spacer()
@@ -199,26 +137,20 @@ struct SearchView: View {
                                     Image(systemName: "chevron.right")
                                         .foregroundColor(.gray)
                                 }
-                                .padding(.vertical, 14)
-                                .padding(.horizontal, 16)
-                            }
-                            .buttonStyle(.plain)
-
-                            if genero.id != sugestoes.last?.id {
-
-                                Divider()
-                                    .background(Color.white.opacity(0.6))
-                                    .padding(.horizontal, 16)
+                                .padding()
+                                .background(
+                                    Color(.darkGray).opacity(0.4)
+                                )
+                                .cornerRadius(12)
                             }
                         }
                     }
-                    .background(Color(white: 0.11))
-                    .cornerRadius(16)
                 }
 
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 20)
+            .padding(.top, 20)
         }
         .task {
             await filmesVM.carregarFilmes()
@@ -226,3 +158,4 @@ struct SearchView: View {
         .preferredColorScheme(.dark)
     }
 }
+
