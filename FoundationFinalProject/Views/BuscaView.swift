@@ -6,7 +6,6 @@
 //
 
 
-
 import SwiftUI
 
 struct Genero: Identifiable {
@@ -18,7 +17,10 @@ struct Genero: Identifiable {
 
 struct SearchView: View {
 
+    @Environment(\.dismiss) private var dismiss
+
     @Binding var textoBusca: String
+
     @StateObject private var filmesVM = FilmesHomeViewModel()
 
     let sugestoes: [Genero] = [
@@ -70,17 +72,20 @@ struct SearchView: View {
 
             VStack(alignment: .leading, spacing: 20) {
 
+                // TÍTULO
                 Text("Buscar")
                     .font(.largeTitle)
                     .fontWeight(.bold)
                     .foregroundColor(.white)
 
+                // BARRA DE PESQUISA
                 TextField("Buscar filmes...", text: $textoBusca)
                     .padding()
                     .background(Color(.darkGray).opacity(0.5))
-                    .cornerRadius(12)
+                    .cornerRadius(14)
                     .foregroundColor(.white)
 
+                // RESULTADOS
                 if !textoBusca.trimmingCharacters(
                     in: .whitespacesAndNewlines
                 ).isEmpty {
@@ -91,29 +96,31 @@ struct SearchView: View {
 
                     if filmesVM.carregando && todosFilmes.isEmpty {
 
-                        ProgressView()
-                            .tint(.white)
+                        ProgressView("Carregando filmes...")
+                            .tint(.purple)
+                            .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
 
                     } else if filmesFiltrados.isEmpty {
 
                         Text("Nenhum filme encontrado.")
                             .foregroundColor(.gray)
-                            .padding(.top, 10)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 20)
 
                     } else {
 
+                        // GRADE COM ROLAGEM VERTICAL
                         GeometryReader { geometry in
 
                             let espacamento: CGFloat = 14
-                            let quantidadeColunas: CGFloat = 3
 
                             let larguraCard = (
                                 geometry.size.width -
                                 espacamento * 2
-                            ) / quantidadeColunas
+                            ) / 3
 
-                            ScrollView {
+                            ScrollView(.vertical, showsIndicators: false) {
 
                                 LazyVGrid(
                                     columns: [
@@ -141,57 +148,87 @@ struct SearchView: View {
                                         )
                                     }
                                 }
-                                .padding(.vertical, 10)
+                                .padding(.bottom, 20)
                             }
                         }
                     }
 
                 } else {
 
-                    Text("Sugestões")
-                        .font(.headline)
-                        .foregroundColor(.white)
+                    // SUGESTÕES
+                    ScrollView(.vertical, showsIndicators: false) {
 
-                    VStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 12) {
 
-                        ForEach(sugestoes) { genero in
+                            Text("Sugestões")
+                                .font(.headline)
+                                .foregroundColor(.white)
 
-                            NavigationLink {
-                                CategoryMoviesView(
-                                    categoriaTitulo: genero.nome,
-                                    genreId: genero.genreId,
-                                    filmes: todosFilmes
-                                )
-                            } label: {
+                            ForEach(sugestoes) { genero in
 
-                                HStack {
+                                NavigationLink {
+                                    CategoryMoviesView(
+                                        categoriaTitulo: genero.nome,
+                                        genreId: genero.genreId,
+                                        filmes: todosFilmes
+                                    )
+                                } label: {
 
-                                    Text(genero.nome)
-                                        .foregroundColor(.white)
+                                    HStack {
 
-                                    Spacer()
+                                        Text(genero.nome)
+                                            .foregroundColor(.white)
 
-                                    Image(systemName: "chevron.right")
-                                        .foregroundColor(.gray)
+                                        Spacer()
+
+                                        Image(systemName: "chevron.right")
+                                            .foregroundColor(.gray)
+                                    }
+                                    .padding()
+                                    .background(
+                                        Color(.darkGray).opacity(0.4)
+                                    )
+                                    .cornerRadius(12)
                                 }
-                                .padding()
-                                .background(
-                                    Color(.darkGray).opacity(0.4)
-                                )
-                                .cornerRadius(12)
                             }
                         }
                     }
                 }
-
-                Spacer(minLength: 0)
             }
             .padding(.horizontal, 20)
             .padding(.top, 20)
         }
+
+        // BOTÃO VOLTAR
+        .navigationBarBackButtonHidden(true)
+
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+
+                Button {
+                    textoBusca = ""
+                    dismiss()
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.title3)
+                        .fontWeight(.semibold)
+                        .foregroundColor(.white)
+                        .padding(12)
+                        .background(
+                            Color.white.opacity(0.10)
+                        )
+                        .clipShape(Circle())
+                }
+            }
+        }
+
+        .toolbarBackground(.black, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+
         .task {
             await filmesVM.carregarFilmes()
         }
+
         .preferredColorScheme(.dark)
     }
 }
