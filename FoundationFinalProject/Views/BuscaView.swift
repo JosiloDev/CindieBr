@@ -1,14 +1,7 @@
-//
-//  BuscaView.swift
-//  FoundationFinalProject
-//
-//  Created by Found on 27/11/26.
-//
-
-
 import SwiftUI
 
 struct Genero: Identifiable {
+
     let nome: String
     let genreId: Int
 
@@ -21,7 +14,7 @@ struct SearchView: View {
 
     @Binding var textoBusca: String
 
-    @StateObject private var filmesVM = FilmesHomeViewModel()
+    @StateObject private var buscaVM = BuscaViewModel()
 
     let sugestoes: [Genero] = [
         Genero(nome: "Romance", genreId: 10749),
@@ -32,43 +25,12 @@ struct SearchView: View {
         Genero(nome: "Comédia", genreId: 35)
     ]
 
-    private var todosFilmes: [MovieDTO] {
-
-        var resultado: [MovieDTO] = []
-        var ids = Set<Int>()
-
-        let filmes = filmesVM.populares +
-                     filmesVM.recentes +
-                     filmesVM.emAlta
-
-        for filme in filmes {
-            if ids.insert(filme.id).inserted {
-                resultado.append(filme)
-            }
-        }
-
-        return resultado
-    }
-
-    private var filmesFiltrados: [MovieDTO] {
-
-        let texto = textoBusca.trimmingCharacters(
-            in: .whitespacesAndNewlines
-        )
-
-        if texto.isEmpty {
-            return []
-        }
-
-        return todosFilmes.filter {
-            $0.title.localizedCaseInsensitiveContains(texto)
-        }
-    }
-
     var body: some View {
 
         ZStack {
-            Color.black.ignoresSafeArea()
+
+            Color.black
+                .ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: 20) {
 
@@ -94,14 +56,22 @@ struct SearchView: View {
                         .font(.headline)
                         .foregroundColor(.white)
 
-                    if filmesVM.carregando && todosFilmes.isEmpty {
+                    if buscaVM.carregando && buscaVM.filmes.isEmpty {
 
-                        ProgressView("Carregando filmes...")
+                        ProgressView("Buscando filmes...")
                             .tint(.purple)
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
 
-                    } else if filmesFiltrados.isEmpty {
+                    } else if let erro = buscaVM.erro,
+                              buscaVM.filmes.isEmpty {
+
+                        Text(erro)
+                            .foregroundColor(.gray)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 20)
+
+                    } else if buscaVM.filmes.isEmpty {
 
                         Text("Nenhum filme encontrado.")
                             .foregroundColor(.gray)
@@ -120,7 +90,10 @@ struct SearchView: View {
                                 espacamento * 2
                             ) / 3
 
-                            ScrollView(.vertical, showsIndicators: false) {
+                            ScrollView(
+                                .vertical,
+                                showsIndicators: false
+                            ) {
 
                                 LazyVGrid(
                                     columns: [
@@ -140,12 +113,20 @@ struct SearchView: View {
                                     spacing: espacamento
                                 ) {
 
-                                    ForEach(filmesFiltrados) { filme in
+                                    ForEach(buscaVM.filmes) { filme in
 
                                         CardFilme(
                                             filme: filme,
                                             largura: larguraCard
                                         )
+                                        .onAppear {
+
+                                            if filme.id == buscaVM.filmes.last?.id {
+                                                Task {
+                                                    await buscaVM.carregarProximaPagina()
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                                 .padding(.bottom, 20)
@@ -156,7 +137,10 @@ struct SearchView: View {
                 } else {
 
                     // SUGESTÕES
-                    ScrollView(.vertical, showsIndicators: false) {
+                    ScrollView(
+                        .vertical,
+                        showsIndicators: false
+                    ) {
 
                         VStack(alignment: .leading, spacing: 12) {
 
@@ -167,11 +151,12 @@ struct SearchView: View {
                             ForEach(sugestoes) { genero in
 
                                 NavigationLink {
+
                                     CategoryMoviesView(
                                         categoriaTitulo: genero.nome,
-                                        genreId: genero.genreId,
-                                        filmes: todosFilmes
+                                        genreId: genero.genreId
                                     )
+
                                 } label: {
 
                                     HStack {
@@ -203,12 +188,16 @@ struct SearchView: View {
         .navigationBarBackButtonHidden(true)
 
         .toolbar {
+
             ToolbarItem(placement: .topBarLeading) {
 
                 Button {
+
                     textoBusca = ""
                     dismiss()
+
                 } label: {
+
                     Image(systemName: "chevron.left")
                         .font(.title3)
                         .fontWeight(.semibold)
@@ -225,10 +214,36 @@ struct SearchView: View {
         .toolbarBackground(.black, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
 
-        .task {
-            await filmesVM.carregarFilmes()
-        }
-
         .preferredColorScheme(.dark)
+
+        // PESQUISA COM PEQUENO INTERVALO
+        .task(id: textoBusca) {
+
+            let texto = textoBusca
+
+            guard !texto.trimmingCharacters(
+                in: .whitespacesAndNewlines
+            ).isEmpty else {
+
+                await buscaVM.buscarFilmes(texto: "")
+                return
+            }
+
+            do {
+
+                try await Task.sleep(
+                    nanoseconds: 350_000_000
+                )
+
+            } catch {
+                return
+            }
+
+            guard !Task.isCancelled else {
+                return
+            }
+
+            await buscaVM.buscarFilmes(texto: texto)
+        }
     }
 }

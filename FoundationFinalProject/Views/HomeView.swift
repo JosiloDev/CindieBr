@@ -1,18 +1,10 @@
-//
-//  HomeView.swift
-//  FoundationFinalProject
-//
-//  Created by Found on 24/11/26.
-//
-
 import SwiftUI
 
 struct HomeView: View {
 
     @StateObject private var filmesVM = FilmesHomeViewModel()
     @State private var pesquisa = ""
-    @State private var abrirPesquisa = false
-    
+
     let gradienteRoxo = LinearGradient(
         colors: [
             Color(red: 0.65, green: 0.35, blue: 0.98),
@@ -23,7 +15,6 @@ struct HomeView: View {
     )
 
     // Junta todos os filmes sem repetir IDs
-
     private var todosFilmes: [MovieDTO] {
 
         var resultado: [MovieDTO] = []
@@ -34,7 +25,6 @@ struct HomeView: View {
             + filmesVM.emAlta
 
         for filme in filmes {
-
             if idsEncontrados.insert(filme.id).inserted {
                 resultado.append(filme)
             }
@@ -44,7 +34,6 @@ struct HomeView: View {
     }
 
     // Filtra os filmes pelo título
-
     private var filmesFiltrados: [MovieDTO] {
 
         let texto = pesquisa.trimmingCharacters(
@@ -74,7 +63,6 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 24) {
 
                         // LOGO
-
                         HStack(spacing: 4) {
 
                             Image(systemName: "play.rectangle.fill")
@@ -89,7 +77,6 @@ struct HomeView: View {
                         .padding(.horizontal)
 
                         // BARRA DE PESQUISA
-
                         NavigationLink {
 
                             SearchView(textoBusca: $pesquisa)
@@ -101,13 +88,16 @@ struct HomeView: View {
                                 Image(systemName: "magnifyingglass")
                                     .foregroundColor(.gray)
 
-                                Text(pesquisa.isEmpty ? "Pesquisar filmes..." : pesquisa)
-                                    .foregroundColor(
-                                        pesquisa.isEmpty ? .gray : .white
-                                    )
+                                Text(
+                                    pesquisa.isEmpty
+                                    ? "Pesquisar filmes..."
+                                    : pesquisa
+                                )
+                                .foregroundColor(
+                                    pesquisa.isEmpty ? .gray : .white
+                                )
 
                                 Spacer()
-
                             }
                             .padding()
                             .background(Color.white.opacity(0.10))
@@ -117,7 +107,6 @@ struct HomeView: View {
                         .buttonStyle(.plain)
 
                         // CARREGAMENTO
-
                         if filmesVM.carregando && todosFilmes.isEmpty {
 
                             ProgressView("Carregando filmes...")
@@ -129,7 +118,6 @@ struct HomeView: View {
                         }
 
                         // ERRO
-
                         else if let erro = filmesVM.erro,
                                   todosFilmes.isEmpty {
 
@@ -156,7 +144,6 @@ struct HomeView: View {
                         }
 
                         // PESQUISA
-
                         else if !pesquisa.trimmingCharacters(
                             in: .whitespacesAndNewlines
                         ).isEmpty {
@@ -190,7 +177,6 @@ struct HomeView: View {
                         }
 
                         // TELA INICIAL
-
                         else {
 
                             SecaoFilmes(
@@ -216,6 +202,14 @@ struct HomeView: View {
             .toolbar(.hidden, for: .navigationBar)
         }
         .task {
+
+            // Não faz uma nova requisição se os filmes já estiverem carregados
+            guard filmesVM.populares.isEmpty &&
+                  filmesVM.recentes.isEmpty &&
+                  filmesVM.emAlta.isEmpty else {
+                return
+            }
+
             await filmesVM.carregarFilmes()
         }
     }

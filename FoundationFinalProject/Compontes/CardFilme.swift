@@ -1,11 +1,3 @@
-//
-//  CardFilme.swift
-//  FoundationFinalProject
-//
-//  Created by Found on 01/12/26.
-//
-
-
 import SwiftUI
 
 struct CardFilme: View {
@@ -20,7 +12,8 @@ struct CardFilme: View {
     private let alturaCard: CGFloat = 220
 
     private var posterURL: URL? {
-        guard let caminho = filme.posterPath else {
+        guard let caminho = filme.posterPath,
+              !caminho.isEmpty else {
             return nil
         }
 
@@ -38,28 +31,46 @@ struct CardFilme: View {
             ZStack(alignment: .bottomLeading) {
 
                 // IMAGEM DO FILME
-                AsyncImage(url: posterURL) { image in
+                Group {
 
-                    image
-                        .resizable()
-                        .scaledToFill()
-                        .frame(
-                            width: larguraCard,
-                            height: alturaCard
-                        )
-                        .clipped()
+                    if let posterURL = posterURL {
 
-                } placeholder: {
+                        AsyncImage(
+                            url: posterURL,
+                            transaction: Transaction(
+                                animation: .easeInOut(duration: 0.2)
+                            )
+                        ) { phase in
 
-                    Rectangle()
-                        .fill(Color.gray.opacity(0.3))
-                        .overlay {
-                            ProgressView()
-                                .tint(.white)
+                            switch phase {
+
+                            case .empty:
+                                placeholder
+
+                            case .success(let image):
+                                image
+                                    .resizable()
+                                    .scaledToFill()
+
+                            case .failure:
+                                placeholder
+
+                            @unknown default:
+                                placeholder
+                            }
                         }
-                }
 
-                // FAIXA INFERIOR COM EFEITO DESFOCADO
+                    } else {
+                        placeholder
+                    }
+                }
+                .frame(
+                    width: larguraCard,
+                    height: alturaCard
+                )
+                .clipped()
+
+                // INFORMAÇÕES DO FILME
                 VStack(alignment: .leading, spacing: 4) {
 
                     Text(
@@ -89,7 +100,6 @@ struct CardFilme: View {
                 )
                 .frame(minHeight: 65)
                 .background {
-
                     Rectangle()
                         .fill(.ultraThinMaterial)
                         .environment(\.colorScheme, .dark)
@@ -107,5 +117,21 @@ struct CardFilme: View {
             )
         }
         .buttonStyle(.plain)
+    }
+
+    // PLACEHOLDER PARA IMAGENS AUSENTES OU COM FALHA
+    private var placeholder: some View {
+
+        Rectangle()
+            .fill(Color.gray.opacity(0.3))
+            .overlay {
+                Image(systemName: "film")
+                    .font(.largeTitle)
+                    .foregroundColor(.white.opacity(0.6))
+            }
+            .frame(
+                width: larguraCard,
+                height: alturaCard
+            )
     }
 }
