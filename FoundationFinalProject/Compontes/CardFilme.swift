@@ -5,12 +5,19 @@
 //  Created by Found on 01/12/26.
 //
 
+
 import SwiftUI
 
 struct CardFilme: View {
 
     let filme: MovieDTO
     var largura: CGFloat? = 140
+
+    private var larguraCard: CGFloat {
+        largura ?? 140
+    }
+
+    private let alturaCard: CGFloat = 220
 
     private var posterURL: URL? {
         guard let caminho = filme.posterPath else {
@@ -22,10 +29,6 @@ struct CardFilme: View {
         )
     }
 
-    private var larguraCard: CGFloat {
-        largura ?? 140
-    }
-
     var body: some View {
 
         NavigationLink(
@@ -34,7 +37,7 @@ struct CardFilme: View {
 
             ZStack(alignment: .bottomLeading) {
 
-                // PÔSTER
+                // IMAGEM DO FILME
                 AsyncImage(url: posterURL) { image in
 
                     image
@@ -42,7 +45,7 @@ struct CardFilme: View {
                         .scaledToFill()
                         .frame(
                             width: larguraCard,
-                            height: 220
+                            height: alturaCard
                         )
                         .clipped()
 
@@ -50,28 +53,13 @@ struct CardFilme: View {
 
                     Rectangle()
                         .fill(Color.gray.opacity(0.3))
-                        .frame(
-                            width: larguraCard,
-                            height: 220
-                        )
                         .overlay {
                             ProgressView()
                                 .tint(.white)
                         }
                 }
 
-                // GRADIENTE INFERIOR
-                LinearGradient(
-                    colors: [
-                        .clear,
-                        .black.opacity(0.65),
-                        .black.opacity(0.95)
-                    ],
-                    startPoint: .center,
-                    endPoint: .bottom
-                )
-
-                // INFORMAÇÕES DO FILME
+                // FAIXA INFERIOR COM EFEITO DESFOCADO
                 VStack(alignment: .leading, spacing: 4) {
 
                     Text(
@@ -81,10 +69,10 @@ struct CardFilme: View {
                     .foregroundColor(.white.opacity(0.8))
 
                     Text(filme.title)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(.white)
-                        .lineLimit(3)
-                        .minimumScaleFactor(0.75)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
                         .fixedSize(
                             horizontal: false,
                             vertical: true
@@ -94,31 +82,30 @@ struct CardFilme: View {
                             alignment: .leading
                         )
                 }
-                .padding(8)
+                .padding(10)
                 .frame(
                     width: larguraCard,
                     alignment: .leading
                 )
-                .background(
-                    LinearGradient(
-                        colors: [
-                            .clear,
-                            .black.opacity(0.85)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
+                .frame(minHeight: 65)
+                .background {
+
+                    Rectangle()
+                        .fill(.ultraThinMaterial)
+                        .environment(\.colorScheme, .dark)
+                        .overlay {
+                            Color.black.opacity(0.45)
+                        }
+                }
             }
             .frame(
                 width: larguraCard,
-                height: 220
+                height: alturaCard
             )
             .clipShape(
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: 20)
             )
         }
         .buttonStyle(.plain)
     }
 }
-
