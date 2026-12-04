@@ -17,9 +17,7 @@ struct CardFilme: View {
             return nil
         }
 
-        return URL(
-            string: "https://image.tmdb.org/t/p/w500\(caminho)"
-        )
+        return URL(string: "https://image.tmdb.org/t/p/w500\(caminho)")
     }
 
     var body: some View {
@@ -32,72 +30,33 @@ struct CardFilme: View {
 
                 // IMAGEM DO FILME
                 Group {
-
-                    if let posterURL = posterURL {
-
-                        AsyncImage(
-                            url: posterURL,
-                            transaction: Transaction(
-                                animation: .easeInOut(duration: 0.2)
-                            )
-                        ) { phase in
-
-                            switch phase {
-
-                            case .empty:
-                                placeholder
-
-                            case .success(let image):
-                                image
-                                    .resizable()
-                                    .scaledToFill()
-
-                            case .failure:
-                                placeholder
-
-                            @unknown default:
-                                placeholder
-                            }
+                    if let posterURL {
+                        PosterImage(url: posterURL) {
+                            placeholder
                         }
-
                     } else {
                         placeholder
                     }
                 }
-                .frame(
-                    width: larguraCard,
-                    height: alturaCard
-                )
+                .frame(width: larguraCard, height: alturaCard)
                 .clipped()
 
                 // INFORMAÇÕES DO FILME
                 VStack(alignment: .leading, spacing: 4) {
 
-                    Text(
-                        String(filme.releaseDate?.prefix(4) ?? "")
-                    )
-                    .font(.system(size: 10))
-                    .foregroundColor(.white.opacity(0.8))
+                    Text(String(filme.releaseDate?.prefix(4) ?? ""))
+                        .font(.system(size: 10))
+                        .foregroundColor(.white.opacity(0.8))
 
                     Text(filme.title)
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(.white)
                         .lineLimit(2)
-                        .minimumScaleFactor(0.8)
-                        .fixedSize(
-                            horizontal: false,
-                            vertical: true
-                        )
-                        .frame(
-                            maxWidth: .infinity,
-                            alignment: .leading
-                        )
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(10)
-                .frame(
-                    width: larguraCard,
-                    alignment: .leading
-                )
+                .frame(width: larguraCard, alignment: .leading)
                 .frame(minHeight: 65)
                 .background {
                     Rectangle()
@@ -108,20 +67,14 @@ struct CardFilme: View {
                         }
                 }
             }
-            .frame(
-                width: larguraCard,
-                height: alturaCard
-            )
-            .clipShape(
-                RoundedRectangle(cornerRadius: 20)
-            )
+            .frame(width: larguraCard, height: alturaCard)
+            .clipShape(RoundedRectangle(cornerRadius: 20))
         }
         .buttonStyle(.plain)
     }
 
-    // PLACEHOLDER PARA IMAGENS AUSENTES OU COM FALHA
+    // PLACEHOLDER PARA IMAGENS AUSENTES OU AINDA CARREGANDO
     private var placeholder: some View {
-
         Rectangle()
             .fill(Color.gray.opacity(0.3))
             .overlay {
@@ -129,9 +82,6 @@ struct CardFilme: View {
                     .font(.largeTitle)
                     .foregroundColor(.white.opacity(0.6))
             }
-            .frame(
-                width: larguraCard,
-                height: alturaCard
-            )
+            .frame(width: larguraCard, height: alturaCard)
     }
 }
