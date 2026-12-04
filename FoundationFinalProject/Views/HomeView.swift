@@ -3,6 +3,9 @@ import SwiftUI
 struct HomeView: View {
 
     @StateObject private var filmesVM = FilmesHomeViewModel()
+
+    // Usado só para abrir/alimentar a SearchView.
+    // A Home NÃO filtra mais nada com esse texto.
     @State private var pesquisa = ""
 
     let gradienteRoxo = LinearGradient(
@@ -14,39 +17,10 @@ struct HomeView: View {
         endPoint: .bottomTrailing
     )
 
-    // Junta todos os filmes sem repetir IDs
-    private var todosFilmes: [MovieDTO] {
-
-        var resultado: [MovieDTO] = []
-        var idsEncontrados = Set<Int>()
-
-        let filmes = filmesVM.populares
-            + filmesVM.recentes
-            + filmesVM.emAlta
-
-        for filme in filmes {
-            if idsEncontrados.insert(filme.id).inserted {
-                resultado.append(filme)
-            }
-        }
-
-        return resultado
-    }
-
-    // Filtra os filmes pelo título
-    private var filmesFiltrados: [MovieDTO] {
-
-        let texto = pesquisa.trimmingCharacters(
-            in: .whitespacesAndNewlines
-        )
-
-        if texto.isEmpty {
-            return []
-        }
-
-        return todosFilmes.filter {
-            $0.title.localizedCaseInsensitiveContains(texto)
-        }
+    private var semFilmes: Bool {
+        filmesVM.populares.isEmpty &&
+        filmesVM.recentes.isEmpty &&
+        filmesVM.emAlta.isEmpty
     }
 
     var body: some View {
@@ -76,7 +50,7 @@ struct HomeView: View {
                         }
                         .padding(.horizontal)
 
-                        // BARRA DE PESQUISA
+                        // BARRA DE PESQUISA (abre a SearchView)
                         NavigationLink {
 
                             SearchView(textoBusca: $pesquisa)
@@ -88,14 +62,8 @@ struct HomeView: View {
                                 Image(systemName: "magnifyingglass")
                                     .foregroundColor(.gray)
 
-                                Text(
-                                    pesquisa.isEmpty
-                                    ? "Pesquisar filmes..."
-                                    : pesquisa
-                                )
-                                .foregroundColor(
-                                    pesquisa.isEmpty ? .gray : .white
-                                )
+                                Text("Pesquisar filmes...")
+                                    .foregroundColor(.gray)
 
                                 Spacer()
                             }
@@ -107,7 +75,7 @@ struct HomeView: View {
                         .buttonStyle(.plain)
 
                         // CARREGAMENTO
-                        if filmesVM.carregando && todosFilmes.isEmpty {
+                        if filmesVM.carregando && semFilmes {
 
                             ProgressView("Carregando filmes...")
                                 .tint(.purple)
@@ -118,8 +86,7 @@ struct HomeView: View {
                         }
 
                         // ERRO
-                        else if let erro = filmesVM.erro,
-                                  todosFilmes.isEmpty {
+                        else if let erro = filmesVM.erro, semFilmes {
 
                             VStack(spacing: 12) {
 
@@ -131,7 +98,6 @@ struct HomeView: View {
                                     .foregroundColor(.gray)
 
                                 Button("Tentar novamente") {
-
                                     Task {
                                         await filmesVM.carregarFilmes()
                                     }
@@ -143,40 +109,7 @@ struct HomeView: View {
 
                         }
 
-                        // PESQUISA
-                        else if !pesquisa.trimmingCharacters(
-                            in: .whitespacesAndNewlines
-                        ).isEmpty {
-
-                            if filmesFiltrados.isEmpty {
-
-                                VStack(spacing: 10) {
-
-                                    Image(systemName: "film")
-                                        .font(.largeTitle)
-                                        .foregroundColor(.purple)
-
-                                    Text("Nenhum filme encontrado")
-                                        .font(.headline)
-                                        .foregroundColor(.white)
-
-                                    Text("Tente pesquisar outro título.")
-                                        .foregroundColor(.gray)
-                                }
-                                .frame(maxWidth: .infinity)
-                                .padding(.top, 40)
-
-                            } else {
-
-                                SecaoFilmes(
-                                    titulo: "Resultados da pesquisa",
-                                    filmes: filmesFiltrados
-                                )
-                            }
-
-                        }
-
-                        // TELA INICIAL
+                        // TELA INICIAL (sempre a mesma, nunca é trocada pela pesquisa)
                         else {
 
                             SecaoFilmes(
@@ -203,12 +136,8 @@ struct HomeView: View {
         }
         .task {
 
-            // Não faz uma nova requisição se os filmes já estiverem carregados
-            guard filmesVM.populares.isEmpty &&
-                  filmesVM.recentes.isEmpty &&
-                  filmesVM.emAlta.isEmpty else {
-                return
-            }
+            // Não faz nova requisição se os filmes já estiverem carregados
+            guard semFilmes else { return }
 
             await filmesVM.carregarFilmes()
         }
