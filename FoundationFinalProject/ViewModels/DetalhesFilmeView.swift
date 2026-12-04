@@ -8,17 +8,16 @@
 
 import SwiftUI
 
-let gradienteRoxo = LinearGradient(
-    colors: [
-        Color(red: 0.65, green: 0.35, blue: 0.98),
-        Color(red: 0.45, green: 0.15, blue: 0.85)
-    ],
-    startPoint: .topLeading,
-    endPoint: .bottomTrailing
-)
-
 struct DetalhesFilmeView: View {
 
+    let gradienteRoxo = LinearGradient(
+        colors: [
+            Color(red: 0.65, green: 0.35, blue: 0.98),
+            Color(red: 0.45, green: 0.15, blue: 0.85)
+        ],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+    )
     let filme: MovieDTO
 
     @Environment(\.dismiss) private var dismiss
@@ -258,24 +257,30 @@ struct DetalhesFilmeView: View {
             ? "Sinopse não disponível."
             : filme.overview
 
-        let cinza = Color.gray
+        let longa = sinopse.count > limiteCaracteres
 
-        // Sinopse curta ou já expandida: mostra tudo
-        if sinopseExpandida || sinopse.count <= limiteCaracteres {
-            var texto = Text(sinopse).foregroundColor(cinza)
-
-            if sinopseExpandida && sinopse.count > limiteCaracteres {
-                texto = texto
-                    + Text(" Ler Menos").bold().foregroundColor(.black)
-            }
-            return texto
+        // Mostra tudo se a sinopse é curta ou já está expandida
+        let corpo: String
+        if sinopseExpandida || !longa {
+            corpo = sinopse
+        } else {
+            corpo = String(sinopse.prefix(limiteCaracteres))
+                .trimmingCharacters(in: .whitespaces) + "… "
         }
 
-        // Sinopse longa: corta e adiciona "Ler Mais"
-        let corte = String(sinopse.prefix(limiteCaracteres))
-            .trimmingCharacters(in: .whitespaces)
+        var texto = AttributedString(corpo)
+        texto.foregroundColor = .gray
 
-        return Text(corte + "… ").foregroundColor(cinza)
-            + Text("Ler Mais").bold().foregroundColor(.black)
+        // Botão "Ler Mais" / "Ler Menos" em negrito, na mesma linha
+        if longa {
+            var acao = AttributedString(
+                sinopseExpandida ? " Ler Menos" : "Ler Mais"
+            )
+            acao.inlinePresentationIntent = .stronglyEmphasized
+            acao.foregroundColor = .black
+            texto.append(acao)
+        }
+
+        return Text(texto)
     }
 }
