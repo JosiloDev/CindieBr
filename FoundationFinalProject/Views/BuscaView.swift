@@ -16,6 +16,15 @@ struct SearchView: View {
 
     @StateObject private var buscaVM = BuscaViewModel()
 
+    let gradienteRoxo = LinearGradient(
+        colors: [
+            Color(red: 0.65, green: 0.35, blue: 0.98),
+            Color(red: 0.45, green: 0.15, blue: 0.85)
+        ],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+    )
+    
     let sugestoes: [Genero] = [
         Genero(nome: "Romance", genreId: 10749),
         Genero(nome: "Drama", genreId: 18),
@@ -38,7 +47,7 @@ struct SearchView: View {
                 Text("Buscar")
                     .font(.largeTitle)
                     .fontWeight(.bold)
-                    .foregroundColor(.white)
+                    .foregroundStyle(gradienteRoxo)
 
                 // BARRA DE PESQUISA
                 TextField("Buscar filmes...", text: $textoBusca)
