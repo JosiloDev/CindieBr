@@ -39,7 +39,7 @@ struct HomeView: View {
                         // LOGO
                         HStack(spacing: 4) {
 
-                            Image(systemName: "play.rectangle.fill")
+                            Image(systemName: "")
                                 .font(.title2)
                                 .foregroundStyle(gradienteRoxo)
 

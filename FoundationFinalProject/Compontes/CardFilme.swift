@@ -1,3 +1,4 @@
+
 import SwiftUI
 
 struct CardFilme: View {
@@ -11,6 +12,8 @@ struct CardFilme: View {
 
     private let alturaCard: CGFloat = 220
 
+    @State private var mostrarDetalhes = false
+
     private var posterURL: URL? {
         guard let caminho = filme.posterPath,
               !caminho.isEmpty else {
@@ -22,9 +25,9 @@ struct CardFilme: View {
 
     var body: some View {
 
-        NavigationLink(
-            destination: DetalhesFilmeView(filme: filme)
-        ) {
+        Button {
+            mostrarDetalhes = true
+        } label: {
 
             ZStack(alignment: .bottomLeading) {
 
@@ -71,6 +74,10 @@ struct CardFilme: View {
             .clipShape(RoundedRectangle(cornerRadius: 20))
         }
         .buttonStyle(.plain)
+        .sheet(isPresented: $mostrarDetalhes) {
+            DetalhesFilmeView(filme: filme)
+                .presentationBackground(.black)
+        }
     }
 
     // PLACEHOLDER PARA IMAGENS AUSENTES OU AINDA CARREGANDO

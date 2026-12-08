@@ -106,7 +106,6 @@ struct DetalhesFilmeView: View {
 
                     Color.white
                         .frame(height: geo.size.height / 2)
-                        .padding(.horizontal, 12)
                 }
                 .ignoresSafeArea(edges: .bottom)
 
@@ -116,7 +115,6 @@ struct DetalhesFilmeView: View {
                         cabecalho
                         sobreOFilme
                     }
-                    .padding(.horizontal, 12)
                 }
             }
         }
