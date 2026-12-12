@@ -26,9 +26,10 @@ jobs:
       - name: Build iOS Simulator app
         run: |
           xcodebuild \
-            -project FoundationFinalProject.xcodeproj \
-            -scheme FoundationFinalProject \
-            -configuration Debug \
+           -project FoundationFinalProject.xcodeproj \
+          -scheme FoundationFinalProject \
+          -skipMacroValidation \
+          -configuration Debug \
             -sdk iphonesimulator \
             -derivedDataPath "$RUNNER_TEMP/CindieBrBuild" \
             CODE_SIGNING_ALLOWED=NO \
