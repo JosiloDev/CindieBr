@@ -27,7 +27,7 @@ jobs:
         run: |
           xcodebuild \
             -project FoundationFinalProject.xcodeproj \
-            -target FoundationFinalProject \
+            -scheme FoundationFinalProject \
             -configuration Debug \
             -sdk iphonesimulator \
             -derivedDataPath "$RUNNER_TEMP/CindieBrBuild" \
