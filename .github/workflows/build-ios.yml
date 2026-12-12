@@ -1,0 +1,51 @@
+
+name: Build CindieBr iOS Simulator
+
+on:
+  push:
+    branches:
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve Swift packages
+        run: |
+          xcodebuild -resolvePackageDependencies \
+            -project FoundationFinalProject.xcodeproj
+
+      - name: Build iOS Simulator app
+        run: |
+          xcodebuild \
+            -project FoundationFinalProject.xcodeproj \
+            -target FoundationFinalProject \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -derivedDataPath "$RUNNER_TEMP/CindieBrBuild" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package app
+        run: |
+          APP_PATH="$RUNNER_TEMP/CindieBrBuild/Build/Products/Debug-iphonesimulator/FoundationFinalProject.app"
+
+          test -d "$APP_PATH"
+
+          ditto -c -k --sequesterRsrc --keepParent \
+            "$APP_PATH" "$RUNNER_TEMP/CindieBr.zip"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CindieBr-iOS-Simulator
+          path: ${{ runner.temp }}/CindieBr.zip
+          retention-days: 7
